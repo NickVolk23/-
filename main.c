@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 #include<string.h>
 #include <errno.h>
 #ifdef OS_TYPE
@@ -44,7 +45,46 @@ int myinput(){
     while(getchar()!='\n');
     return count;
 }
+void to_lower(char *str){
+    int i,b;
+    for (i=0;str[i]!='\0';i++){
+        b = tolower((int)str[i]);
+        str[i]=(char)b;
+    }
+}
+int wordcount(char *str,char *sep,char *word){
+    char *stroca,*posit;
+    int counter=0;
+    if (((stroca = (char*)malloc(MAXSTRLEN*sizeof(char)))!=NULL)){
+        strcpy(stroca, str);
+        to_lower(stroca);
+        posit= strtok(stroca,sep);
+        while (posit != NULL) {
+            if (strcmp(posit,word)==0) counter++;
+            posit = strtok(NULL, sep);  
+        }
+    }
+    else puts("Error at memory allocation");
+    return counter;
+}
+char** result(char **str, char *sep,char *word,int repeat,int countrow){
+    int i,j,k,row,*index, *rep, wk;
+    char **res;
+    if (((index=(int*)malloc(countrow*sizeof(int)))!=NULL) && ((rep=(int*)malloc(countrow*sizeof(int)))!=NULL)){
+        wk=wordcount(str[i],sep,word);
+        for(i=0,j=0,k=0;i<countrow;i++){
+            if ((wk)<repeat){
+                index[j++]=i;
+                rep[k++]= wk;
+                row++;
+            }
+        }
+        for(i=0;i<row;i++) printf("Index %i repeat %i\n",index[i],rep[i]);
+        
+    }
+    else puts("Error at memory allocation");
 
+} 
 int main(){
     int countrow = 0,i, countword;
     FILE *df;
@@ -65,7 +105,7 @@ int main(){
             else puts("Error at memory allocation");
         }
     }else puts("Error at memory allocation");
-    CLS;
+    
     /*Selecting the reading mode*/
     if (menu()==1) {
         for(i=0;i<countrow;i++) mygets(str[i],MAXSTRLEN);
@@ -76,6 +116,7 @@ int main(){
             else puts("Ok");
         } else puts("error");
     }
+    CLS;
 
     printf("Enter the word: ");
     mygets(word,64);
@@ -85,8 +126,10 @@ int main(){
         countword=myinput();
     } while (countword <= 0);
     printf("word: %s \ncount: %i\nsep: %s\n",word,countword,separators);
-    for (i=0;i<countrow;i++) printf("%s\n",str[i]);  
-    
+    to_lower(word);
+    result(str,separators,word,countword,countrow);
+  
+    for (i=0;i<countrow;i++) printf("%s\n",str[i]);
     
     free(word);
     free(separators);
