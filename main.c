@@ -24,6 +24,7 @@ int menu(){
 void myfgets(char *str, int lim, FILE* df){
     int i;
     char *stroca;
+    i=0;
     if ((stroca = (char*)malloc(MAXSTRLEN*sizeof(char))) != NULL){
         if(fgets(stroca,lim,df) != NULL){
             for (i=0;(stroca[i] !='\0' && stroca[i] != '\n');i++)str[i]=stroca[i];
