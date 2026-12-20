@@ -27,7 +27,7 @@ void myfgets(char *str, int lim, FILE* df){
     i=0;
     if ((stroca = (char*)malloc(MAXSTRLEN*sizeof(char))) != NULL){
         if(fgets(stroca,lim,df) != NULL){
-            for (i=0;(stroca[i] !='\0' && stroca[i] != '\n');i++)str[i]=stroca[i];
+            for (i=0;(stroca[i] !='\0' && stroca[i] != '\n');i++)str[i] = stroca[i];
             str[i] =  '\0';
         }else str[i] =  '\0';
         free(stroca);
@@ -85,8 +85,8 @@ void result(char **str, char *sep, char *word, int repeat, int countrow, int reg
     min = -1;
     if (((index = (int*)malloc(countrow*sizeof(int))) != NULL) && ((rep = (int*)malloc(countrow*sizeof(int))) != NULL)){
         for(i = 0, j = 0, k = 0; i < countrow; i++){
-            wk=wordcount(str[i], sep,word, reg);
-            if ((wk) < repeat){
+            wk = wordcount(str[i], sep,word, reg);
+            if ((wk) != repeat){
                 index[j++] = i;
                 rep[k++] = wk;
                 row++;
@@ -122,8 +122,8 @@ void result(char **str, char *sep, char *word, int repeat, int countrow, int reg
     }else puts("Error at memory allocation");
     printf("Main text:\n");
     for (i = 0;i < countrow; i++) printf("%s\n", str[i]);
-    printf("Result:\n");
-    for (i = 0; i < row; i++) printf("%s\n", res[i]);
+    printf("\nResult:\n");
+    for (i = 0; i < row; i++) if (strlen(res[i]) != 0) printf("%s\n", res[i]);
     /* Clear*/
     free(index);
     free(rep);
@@ -131,11 +131,10 @@ void result(char **str, char *sep, char *word, int repeat, int countrow, int reg
     free(res);
 } 
 int main(){
-    int countrow, i, countword, divergence, reg;
+    int countrow, i, countword, reg;
     FILE *df;
     char **str, *separators, *word;
     countrow = 0;
-    divergence = 0;
     reg = 0;
     if (((word = (char*)malloc(64*sizeof(char))) != NULL) && ((separators = (char*)malloc(64*sizeof(char))) != NULL));
     else puts("Error at memory allocation");
@@ -146,7 +145,7 @@ int main(){
     } while (countrow <= 0);
     printf("Enter the delimiter string: ");
     mygets(separators,64);
-    printf("%s",separators);
+
     if ((str = (char**)malloc(countrow*sizeof(char*))) != NULL){
         for(i = 0; i < countrow; i++){
             if ((str[i] = (char*)malloc(MAXSTRLEN*sizeof(char))) != NULL);
@@ -157,6 +156,7 @@ int main(){
     
     /*Selecting the reading mode*/
     if (menu() == 1) {
+        printf("Enter text:\n");
         for(i = 0; i < countrow; i++) mygets(str[i],MAXSTRLEN);
     } else {
         if ((df=fopen("Text.txt","r"))!=NULL){
@@ -165,14 +165,7 @@ int main(){
             else puts("Ok");
         } else puts("error");
     }
-    /*Check for empty strings*/
-    for(i = 0; i < countrow; i++){
-        if (strlen(str[i]) == 0){
-            divergence++;
-        }
-    }
-    countrow = countrow - divergence;
-
+    
     CLS;
     
     printf("Enter the word: ");
@@ -188,15 +181,15 @@ int main(){
         reg = myinput();
         if (reg == 1) to_lower(word);
         CLS;
-    } while (reg < 1 && reg>2);
+    } while (reg < 1 || reg > 2);
     
 
-    result(str,separators,word,countword,countrow,reg);
+    result(str, separators, word, countword, countrow, reg);
     
     /* Clear*/
     free(word);
     free(separators);
-    for (i = 0; i < (countrow + divergence); i++) free(str[i]);
+    for (i = 0; i < (countrow); i++) free(str[i]);
     free(str);
     return 0;
 }
