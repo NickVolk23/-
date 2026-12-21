@@ -80,7 +80,6 @@ int wordcount(char *str,char *sep,char *word,int reg){
 /*Resulting function*/
 void result(char **str, char *sep, char *word, int repeat, int countrow, int reg){
     int i, j, k, row, *index, *rep, wk, min, tmp, ind, tmpind;
-    char **res;
     row = 0;
     min = -1;
     if (((index = (int*)malloc(countrow*sizeof(int))) != NULL) && ((rep = (int*)malloc(countrow*sizeof(int))) != NULL)){
@@ -110,25 +109,14 @@ void result(char **str, char *sep, char *word, int repeat, int countrow, int reg
             index[ind] = tmpind;
         }
         /*Formation of the resulting array*/
-        if ((res = (char**)malloc(row*sizeof(char*))) != NULL){
-            for(i = 0; i < row; i++){
-                if ((res[i] = (char*)malloc(MAXSTRLEN*sizeof(char)))!=NULL){
-                    res[i] = str[index[i]];
-                }
-                else puts("Error at memory allocation");
-            }
-        }else puts("Error at memory allocation");
-
     }else puts("Error at memory allocation");
     printf("Main text:\n");
     for (i = 0;i < countrow; i++) printf("%s\n", str[i]);
     printf("\nResult:\n");
-    for (i = 0; i < row; i++) if (strlen(res[i]) != 0) printf("%s\n", res[i]);
+    for (i = 0; i < row; i++) if (strlen(str[index[i]]) != 0) printf("%s\n", str[index[i]]);
     /* Clear*/
     free(index);
     free(rep);
-    for(i = 0; i < row; i++) free(res[i]);
-    free(res);
 } 
 int main(){
     int countrow, i, countword, reg;
