@@ -9,8 +9,82 @@
 #define CLS system("cls")
 #endif
 #define MAXSTRLEN 1024
+
+/*Prototip*/
+int menu(void);
+void myfgets(char *str, int lim, FILE* df);
+void mygets(char *str, int lim);
+int myinput(void);
+void to_lower(char *str);
+int wordcount(char *str,char *sep,char *word,int reg);
+void result(char **str, char *sep, char *word, int repeat, int countrow, int reg);
+
+int main(){
+    int countrow, i, countword, reg;
+    FILE *df;
+    char **str, *separators, *word;
+    countrow = 0;
+    reg = 0;
+    if (((word = (char*)malloc(64*sizeof(char))) != NULL) && ((separators = (char*)malloc(64*sizeof(char))) != NULL));
+    else puts("Error at memory allocation");
+    do
+    {
+        printf("Enter the number of lines: ");
+        countrow = myinput();
+    } while (countrow <= 0);
+    printf("Enter the delimiter string: ");
+    mygets(separators,64);
+
+    if ((str = (char**)malloc(countrow*sizeof(char*))) != NULL){
+        for(i = 0; i < countrow; i++){
+            if ((str[i] = (char*)malloc(MAXSTRLEN*sizeof(char))) != NULL);
+            else puts("Error at memory allocation");
+        }
+    }else puts("Error at memory allocation");
+    CLS;
+    
+    /*Selecting the reading mode*/
+    if (menu() == 1) {
+        printf("Enter text:\n");
+        for(i = 0; i < countrow; i++) mygets(str[i],MAXSTRLEN);
+    } else {
+        if ((df=fopen("Text.txt","r"))!=NULL){
+            for (i = 0; i < countrow; i++) myfgets(str[i],MAXSTRLEN,df);
+            if(fclose(df) == EOF) puts("Error");
+            else puts("Ok");
+        } else puts("error");
+    }
+    
+    CLS;
+    
+    printf("Enter the word: ");
+    mygets(word,64);
+    do
+    {
+        printf("Enter the number of times the word is repeated: ");
+        countword = myinput();
+    } while (countword <= 0);
+    do
+    {
+        printf("Should case be taken into account?\nNo - 1\nYes - 2\nEnter: ");
+        reg = myinput();
+        if (reg == 1) to_lower(word);
+        CLS;
+    } while (reg < 1 || reg > 2);
+    
+
+    result(str, separators, word, countword, countrow, reg);
+    
+    /* Clear*/
+    free(word);
+    free(separators);
+    for (i = 0; i < (countrow); i++) free(str[i]);
+    free(str);
+    return 0;
+}
+
 /* Menu */
-int menu(){
+int menu(void){
     int change;
     do
     {
@@ -45,7 +119,7 @@ void mygets(char *str, int lim){
     str[i] = '\0';
 }
 /* reading integer function */
-int myinput(){
+int myinput(void){
     int count;
     scanf("%i", &count);
     while(getchar() != '\n');
@@ -111,73 +185,10 @@ void result(char **str, char *sep, char *word, int repeat, int countrow, int reg
         /*Formation of the resulting array*/
     }else puts("Error at memory allocation");
     printf("Main text:\n");
-    for (i = 0;i < countrow; i++) printf("%s\n", str[i]);
+    for (i = 0;i < countrow; i++) if (strlen(str[i]) != 0) printf("%s\n", str[i]);
     printf("\nResult:\n");
     for (i = 0; i < row; i++) if (strlen(str[index[i]]) != 0) printf("%s\n", str[index[i]]);
     /* Clear*/
     free(index);
     free(rep);
 } 
-int main(){
-    int countrow, i, countword, reg;
-    FILE *df;
-    char **str, *separators, *word;
-    countrow = 0;
-    reg = 0;
-    if (((word = (char*)malloc(64*sizeof(char))) != NULL) && ((separators = (char*)malloc(64*sizeof(char))) != NULL));
-    else puts("Error at memory allocation");
-    do
-    {
-        printf("Enter the number of lines: ");
-        countrow = myinput();
-    } while (countrow <= 0);
-    printf("Enter the delimiter string: ");
-    mygets(separators,64);
-
-    if ((str = (char**)malloc(countrow*sizeof(char*))) != NULL){
-        for(i = 0; i < countrow; i++){
-            if ((str[i] = (char*)malloc(MAXSTRLEN*sizeof(char))) != NULL);
-            else puts("Error at memory allocation");
-        }
-    }else puts("Error at memory allocation");
-    CLS;
-    
-    /*Selecting the reading mode*/
-    if (menu() == 1) {
-        printf("Enter text:\n");
-        for(i = 0; i < countrow; i++) mygets(str[i],MAXSTRLEN);
-    } else {
-        if ((df=fopen("Text.txt","r"))!=NULL){
-            for (i = 0; i < countrow; i++) myfgets(str[i],MAXSTRLEN,df);
-            if(fclose(df) == EOF) puts("Error");
-            else puts("Ok");
-        } else puts("error");
-    }
-    
-    CLS;
-    
-    printf("Enter the word: ");
-    mygets(word,64);
-    do
-    {
-        printf("Enter the number of times the word is repeated: ");
-        countword = myinput();
-    } while (countword <= 0);
-    do
-    {
-        printf("Should case be taken into account?\nNo - 1\nYes - 2\nEnter: ");
-        reg = myinput();
-        if (reg == 1) to_lower(word);
-        CLS;
-    } while (reg < 1 || reg > 2);
-    
-
-    result(str, separators, word, countword, countrow, reg);
-    
-    /* Clear*/
-    free(word);
-    free(separators);
-    for (i = 0; i < (countrow); i++) free(str[i]);
-    free(str);
-    return 0;
-}
