@@ -11,10 +11,10 @@
 #define MAXSTRLEN 1024
 
 /*Prototip*/
-int menu(void);
+int menu();
 void myfgets(char *str, int lim, FILE* df);
 void mygets(char *str, int lim);
-int myinput(void);
+int myinput();
 void to_lower(char *str);
 int wordcount(char *str,char *sep,char *word,int reg);
 void result(char **str, char *sep, char *word, int repeat, int countrow, int reg);
