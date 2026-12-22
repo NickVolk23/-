@@ -3,10 +3,10 @@
 #include <ctype.h>
 #include<string.h>
 #include <errno.h>
-#ifdef OS_TYPE
-#define CLS system("clear")
-#else
+#ifdef _WIN32
 #define CLS system("cls")
+#else
+#define CLS system("clear")
 #endif
 #define MAXSTRLEN 1024
 
@@ -48,7 +48,7 @@ int main(){
         printf("Enter text:\n");
         for(i = 0; i < countrow; i++) mygets(str[i],MAXSTRLEN);
     } else {
-        if ((df=fopen("Text.txt","r"))!=NULL){
+        if ((df=fopen("Text.txt","r")) != NULL){
             for (i = 0; i < countrow; i++) myfgets(str[i],MAXSTRLEN,df);
             if(fclose(df) == EOF) puts("Error");
             else puts("Ok");
@@ -56,7 +56,8 @@ int main(){
     }
     
     CLS;
-    
+    printf("Text:\n");
+    for (i = 0;i < countrow; i++) if (strlen(str[i]) != 0) printf("%s\n", str[i]);
     printf("Enter the word: ");
     mygets(word,64);
     do
@@ -84,7 +85,7 @@ int main(){
 }
 
 /* Menu */
-int menu(void){
+int menu(){
     int change;
     do
     {
@@ -98,7 +99,7 @@ int menu(void){
 void myfgets(char *str, int lim, FILE* df){
     int i;
     char *stroca;
-    i=0;
+    i = 0;
     if ((stroca = (char*)malloc(MAXSTRLEN*sizeof(char))) != NULL){
         if(fgets(stroca,lim,df) != NULL){
             for (i=0;(stroca[i] !='\0' && stroca[i] != '\n');i++)str[i] = stroca[i];
@@ -112,14 +113,14 @@ void myfgets(char *str, int lim, FILE* df){
 void mygets(char *str, int lim){
     int i;
     char sim;
-    i=0;
+    i = 0;
     while((sim = getchar()) != '\n' && i < lim-1 ){
         str[i++] = sim;
     }
     str[i] = '\0';
 }
 /* reading integer function */
-int myinput(void){
+int myinput(){
     int count;
     scanf("%i", &count);
     while(getchar() != '\n');
@@ -128,7 +129,7 @@ int myinput(void){
 /*function to convert to lowercase*/
 void to_lower(char *str){
     int i,b;
-    for (i=0; str[i] != '\0'; i++){
+    for (i = 0; str[i] != '\0'; i++){
         b = tolower((int)str[i]);
         str[i] = (char)b;
     }
@@ -141,7 +142,7 @@ int wordcount(char *str,char *sep,char *word,int reg){
     if (((stroca = (char*)malloc(MAXSTRLEN*sizeof(char))) != NULL)){
         strcpy(stroca, str);
         if (reg == 1) to_lower(stroca);
-        posit= strtok(stroca,sep);
+        posit = strtok(stroca,sep);
         while (posit != NULL) {
             if (strcmp(posit,word) == 0) counter++;
             posit = strtok(NULL, sep);  
@@ -166,7 +167,7 @@ void result(char **str, char *sep, char *word, int repeat, int countrow, int reg
             }
         }
         /*Sorting*/
-        for(i=0; i < row; i++){
+        for(i = 0; i < row; i++){
             min = rep[i];
             ind = i;
             for(j = i + 1; j < row; j++){
@@ -182,13 +183,12 @@ void result(char **str, char *sep, char *word, int repeat, int countrow, int reg
             rep[ind] = tmp;
             index[ind] = tmpind;
         }
-        /*Formation of the resulting array*/
-    }else puts("Error at memory allocation");
-    printf("Main text:\n");
-    for (i = 0;i < countrow; i++) if (strlen(str[i]) != 0) printf("%s\n", str[i]);
-    printf("\nResult:\n");
-    for (i = 0; i < row; i++) if (strlen(str[index[i]]) != 0) printf("%s\n", str[index[i]]);
-    /* Clear*/
-    free(index);
-    free(rep);
+        printf("Main text:\n");
+        for (i = 0;i < countrow; i++) if (strlen(str[i]) != 0) printf("%s\n", str[i]);
+        printf("\nResult:\n");
+        for (i = 0; i < row; i++) if (strlen(str[index[i]]) != 0) printf("%s\n", str[index[i]]);
+        /* Clear*/
+        free(index);
+        free(rep);
+    }else puts("Error at memory allocation"); 
 } 
